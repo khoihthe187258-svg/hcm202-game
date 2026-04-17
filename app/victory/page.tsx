@@ -125,11 +125,12 @@ export default function VictoryPage() {
             })}
           </svg>
 
+          {/* Core "Yêu nước": x=-48,y=-48 để bù nửa w-24 h-24, tránh xung đột với Framer transform */}
           <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
+            initial={{ scale: 0, opacity: 0, x: -48, y: -48 }}
+            animate={{ scale: 1, opacity: 1, x: -48, y: -48 }}
             transition={{ delay: 2.5, type: "spring", stiffness: 150 }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+            className="absolute top-1/2 left-1/2 z-10"
           >
             <motion.div
               animate={{
@@ -153,19 +154,21 @@ export default function VictoryPage() {
             const pos = getStarPointPosition(i, 130);
             const Icon = ICON_MAP[loc.icon] || Star;
             const isMarxism = loc.id === "marxism";
+            // Piece là w-20 h-20 = 80px → bù -40 để tâm box trùng đỉnh sao
+            const HALF = 40;
 
             return (
               <motion.div
                 key={loc.id}
                 initial={{
-                  x: 0,
-                  y: 0,
+                  x: -HALF,
+                  y: -HALF,
                   scale: 0,
                   opacity: 0,
                 }}
                 animate={{
-                  x: pos.x,
-                  y: pos.y,
+                  x: pos.x - HALF,
+                  y: pos.y - HALF,
                   scale: 1,
                   opacity: 1,
                 }}
@@ -177,7 +180,6 @@ export default function VictoryPage() {
                   damping: 12,
                 }}
                 className="absolute top-1/2 left-1/2"
-                style={{ transform: "translate(-50%, -50%)" }}
               >
                 <motion.div
                   animate={
@@ -217,30 +219,36 @@ export default function VictoryPage() {
             );
           })}
 
-          {[...Array(12)].map((_, i) => (
-            <motion.div
-              key={i}
-              initial={{
-                opacity: 0,
-                x: 0,
-                y: 0,
-                scale: 0,
-              }}
-              animate={{
-                opacity: [0, 1, 0],
-                x: Math.cos((i * Math.PI) / 6) * (140 + Math.random() * 40),
-                y: Math.sin((i * Math.PI) / 6) * (140 + Math.random() * 40),
-                scale: [0, 1, 0],
-              }}
-              transition={{
-                delay: 3 + i * 0.1,
-                duration: 2,
-                repeat: Infinity,
-                repeatDelay: 3,
-              }}
-              className="absolute top-1/2 left-1/2 w-2 h-2 bg-vn-gold rounded-full"
-            />
-          ))}
+          {/* Particles: bù -4 để chấm 8px cũng căn giữa */}
+          {[...Array(12)].map((_, i) => {
+            const dist = 140 + Math.random() * 40;
+            const dx = Math.cos((i * Math.PI) / 6) * dist;
+            const dy = Math.sin((i * Math.PI) / 6) * dist;
+            return (
+              <motion.div
+                key={i}
+                initial={{
+                  opacity: 0,
+                  x: -4,
+                  y: -4,
+                  scale: 0,
+                }}
+                animate={{
+                  opacity: [0, 1, 0],
+                  x: dx - 4,
+                  y: dy - 4,
+                  scale: [0, 1, 0],
+                }}
+                transition={{
+                  delay: 3 + i * 0.1,
+                  duration: 2,
+                  repeat: Infinity,
+                  repeatDelay: 3,
+                }}
+                className="absolute top-1/2 left-1/2 w-2 h-2 bg-vn-gold rounded-full"
+              />
+            );
+          })}
         </div>
 
         {/* Core piece label */}
